@@ -1,0 +1,46 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract project from zip (first run only)
+        run: |
+          if [ -f WatchCompanion.zip ]; then
+            unzip -q WatchCompanion.zip
+            rm -rf WatchCompanion/.github
+            cp -a WatchCompanion/. .
+            rm -rf WatchCompanion WatchCompanion.zip
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Extract project source from zip"
+            git push
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug APK
+        run: chmod +x gradlew && ./gradlew assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: watch-companion-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest
