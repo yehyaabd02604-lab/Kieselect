@@ -47,6 +47,11 @@ object Tracker {
             }
             filter.onRejected = { steps -> store.addRejected(steps) }
             watchLink.onEvent = ::onWatchEvent
+            MessageHub.onNewMessage = { chat ->
+                watchLink.send(
+                    WatchCommand.NewMessage(chat.id, chat.title, chat.lastText, MessageHub.quickReplies)
+                )
+            }
             initialized = true
         }
         publish()
@@ -101,6 +106,7 @@ object Tracker {
     private fun onWatchEvent(event: WatchEvent) {
         when (event) {
             WatchEvent.RejectCall -> CallController.endCall(appContext)
+            is WatchEvent.ReplyMessage -> MessageHub.reply(appContext, event.chatId, event.text)
         }
     }
 

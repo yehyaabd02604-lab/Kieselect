@@ -9,12 +9,23 @@ sealed interface WatchCommand {
 
     /** نزلت: الساعة ترجع تعدّ */
     data object ResumeSteps : WatchCommand
+
+    /** رسالة واتساب جديدة: الساعة تعرضها مع الردود الجاهزة */
+    data class NewMessage(
+        val chatId: String,
+        val title: String,
+        val text: String,
+        val quickReplies: List<String>,
+    ) : WatchCommand
 }
 
 /** أحداث من الساعة للموبايل */
 sealed interface WatchEvent {
     /** رفضت المكالمة من الساعة: نقفلها على الموبايل */
     data object RejectCall : WatchEvent
+
+    /** اخترت رد من الساعة (رد جاهز أو كلام اتحوّل لنص) */
+    data class ReplyMessage(val chatId: String, val text: String) : WatchEvent
 }
 
 /**
